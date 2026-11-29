@@ -15,6 +15,9 @@ import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// The contact email for App Review and TestFlight is not kept in the repo. Pass it as ASC_EMAIL
+// when a contact is first set; without it, whatever App Store Connect already has is left alone.
+const CONTACT_EMAIL = process.env.ASC_EMAIL;
 const KEY_ID = process.env.ASC_KEY_ID || "Z5YD293RLM";
 const ISSUER_ID = process.env.ASC_ISSUER_ID || "69a6de84-dcf8-47e3-e053-5b8c7c11a4d1";
 const BUNDLE_ID = "fm.beard.Transcriber";
@@ -139,7 +142,7 @@ async function metadata() {
     }
     // Review details
     const details = await get(`/appStoreVersions/${v.id}/appStoreReviewDetail`).catch(() => null);
-    const review = { contactFirstName: "Stephen", contactLastName: "Robles", ...(process.env.ASC_EMAIL ? { contactEmail: process.env.ASC_EMAIL } : {}), demoAccountRequired: false, notes: META.reviewNotes };
+    const review = { contactFirstName: "Stephen", contactLastName: "Robles", ...(CONTACT_EMAIL ? { contactEmail: CONTACT_EMAIL } : {}), demoAccountRequired: false, notes: META.reviewNotes };
     const phone = process.env.ASC_PHONE || await reviewPhoneFromOtherApp();
     if (phone) review.contactPhone = phone;
     if (details?.data) await patch(`/appStoreReviewDetails/${details.data.id}`, { data: { type: "appStoreReviewDetails", id: details.data.id, attributes: review } });
@@ -220,12 +223,12 @@ async function testflight() {
   const a = await app();
   // Test information and beta review contact are per app; keep them in step with the listing.
   const locs = await get(`/apps/${a.id}/betaAppLocalizations`);
-  const info = { description: META.promotionalText, ...(process.env.ASC_EMAIL ? { feedbackEmail: process.env.ASC_EMAIL } : {}), marketingUrl: META.marketingUrl, privacyPolicyUrl: META.privacyPolicyUrl };
+  const info = { description: META.promotionalText, ...(CONTACT_EMAIL ? { feedbackEmail: CONTACT_EMAIL } : {}), marketingUrl: META.marketingUrl, privacyPolicyUrl: META.privacyPolicyUrl };
   const loc = locs.data.find((l) => l.attributes.locale === "en-US");
   if (loc) await patch(`/betaAppLocalizations/${loc.id}`, { data: { type: "betaAppLocalizations", id: loc.id, attributes: info } });
   else await post("/betaAppLocalizations", { data: { type: "betaAppLocalizations", attributes: { locale: "en-US", ...info }, relationships: { app: { data: { type: "apps", id: a.id } } } } });
   const detail = await get(`/apps/${a.id}/betaAppReviewDetail`);
-  const review = { contactFirstName: "Stephen", contactLastName: "Robles", ...(process.env.ASC_EMAIL ? { contactEmail: process.env.ASC_EMAIL } : {}), demoAccountRequired: false, notes: META.reviewNotes };
+  const review = { contactFirstName: "Stephen", contactLastName: "Robles", ...(CONTACT_EMAIL ? { contactEmail: CONTACT_EMAIL } : {}), demoAccountRequired: false, notes: META.reviewNotes };
   const phone = process.env.ASC_PHONE || await reviewPhoneFromOtherApp();
   if (phone) review.contactPhone = phone;
   await patch(`/betaAppReviewDetails/${detail.data.id}`, { data: { type: "betaAppReviewDetails", id: detail.data.id, attributes: review } });

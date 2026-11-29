@@ -75,7 +75,7 @@ First App Store release. Transcribe video and audio on-device, edit the cues, se
 ## App Review Information
 
 - **Sign-in required:** No
-- **Contact:** Stephen Robles
+- **Contact:** Stephen Robles (the email is passed to `Tools/appstore.mjs` as `ASC_EMAIL`, not kept here)
 - **Notes:**
   Transcriber transcribes audio and video entirely on the device with Apple's Speech framework
   (SpeechAnalyzer / SpeechTranscriber, with DictationTranscriber for languages the newer model
