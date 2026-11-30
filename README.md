@@ -33,7 +33,9 @@ and export subtitles.
 - **Cues** view: click a cue to edit it inline, ⌘↩ splits at the cursor, ⌃⌘M merges with the
   next cue, ⌥⌘N inserts one, ⌫ deletes, the clock button under a timestamp retimes it (with
   "Playhead" buttons). ⌘F opens Find & Replace (match case, whole words, Replace / All, all undoable).
-- **Text** view: the transcript as paragraphs, with optional timestamps and Copy All.
+- **Text** view: the transcript as paragraphs, with optional timestamps and Copy Whole Transcript.
+  On iPhone and iPad that button is in the toolbar of both views (first, so it stays in the bar
+  on iPhone when the others fold into the "…" menu) and shows a "Transcript Copied" note.
 - Playback: video shows a player with the current cue drawn over it as a caption (three
   styles in Settings › Subtitles, toggle with ⇧⌘C; not burned in), audio a transport bar. Click a cue's timestamp to seek;
   the current cue is highlighted and followed during playback (View › Follow Playback).
@@ -49,6 +51,13 @@ and export subtitles.
   written next to them, with a notification when done. Files already in the folder are left
   alone; a file is picked up once it has stopped changing for a few seconds. "Open at Login"
   (system login item) keeps the app running quietly without a window.
+- **Shortcuts** (Mac, iPhone and iPad; `Intents/TranscriberIntents.swift`): *Transcribe Media*
+  takes an audio or video file and an optional language (default: the one in Settings) and
+  returns a Transcript; *Export Transcript* turns a Transcript into an `.srt`, `.vtt`, `.txt`
+  or `.md` file named after the media. A Transcript also has every format as a text property
+  (Text, Text with Timestamps, SRT Subtitles, WebVTT Subtitles, Markdown, plus Name, Language,
+  Duration and Word Count), and handed to an action that wants text it gives the plain text.
+  The actions run without opening the app and use the cue and paragraph settings from Settings.
 - Everything runs locally. The first use of a language downloads Apple's speech model for it.
 
 ## Project notes
@@ -70,6 +79,27 @@ and export subtitles.
 - Engine smoke test without the UI: compile `Transcriber/Model/{Transcript,TimeFormatting,CueBuilder,TranscriptExporter,MediaAudioReader,TranscriptionEngine}.swift`
   with a small `main.swift` that iterates `TranscriptionEngine.transcribe(url:locale:)`
   (`say -o speech.aiff "…"` makes a quick test clip).
+
+## Shortcuts notes
+
+- The Transcript is a `TransientAppEntity`: it exists only inside the running shortcut and
+  carries the finished text of every format, so Export Transcript never transcribes again.
+- Intent type names, parameter names, `TranscriptFormat` raw values and the language identifiers
+  (engine locale identifiers such as `en_US`) are saved inside people's shortcuts. Add to them;
+  never rename or remove one that has shipped.
+- iPhone and iPad end a background action after about 30 seconds. On iOS 27 Transcribe Media is
+  a `LongRunningIntent` and wraps the work in `performBackgroundTask`, which lifts the limit and
+  shows the progress as a Live Activity; the conformance is an `@available(iOS 27, macOS 27)`
+  extension because the app still deploys to 26. On iOS 26 a recording longer than five minutes
+  asks to continue in the app (`continueInForeground`). The Mac has no limit.
+- The media arrives as an `IntentFile`: read in place when the file is reachable, otherwise
+  copied to a temporary folder that is removed afterwards (`IntentMedia`).
+- No action title or description may name Apple; App Store Connect rejects an iPhone build
+  whose actions do.
+- Debug builds on iOS take `TRANSCRIBER_TAB=text` (open the Text view) and `TRANSCRIBER_COPY`
+  (press Copy Whole Transcript) for checks without touching the screen. A project opens from a
+  cold start with `xcrun simctl openurl <udid> file://<container>/Documents/<name>.transcriber`;
+  set the variables first with `xcrun simctl spawn <udid> launchctl setenv`.
 
 ## Sandbox notes
 

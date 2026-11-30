@@ -40,15 +40,15 @@ struct FullTextView: View {
                     Label("Timestamps", systemImage: "clock")
                 }
                 .help("Show a timestamp at the start of each paragraph")
+                #if os(macOS)
+                // On iPhone and iPad the editor's own toolbar has this button, in both views.
                 Button {
-                    let text = state.showTimestampsInText
-                        ? TranscriptExporter.timestampedText(document.cues, paragraphGap: settings.paragraphGap)
-                        : TranscriptExporter.plainText(document.cues, paragraphGap: settings.paragraphGap)
-                    Pasteboard.copy(text)
+                    Pasteboard.copyTranscript(document.cues, timestamps: state.showTimestampsInText)
                 } label: {
-                    Label("Copy All", systemImage: "doc.on.doc")
+                    Label("Copy Whole Transcript", systemImage: "doc.on.doc")
                 }
                 .help("Copy the whole transcript")
+                #endif
             }
         }
     }

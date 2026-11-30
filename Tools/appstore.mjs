@@ -21,8 +21,8 @@ const CONTACT_EMAIL = process.env.ASC_EMAIL;
 const KEY_ID = process.env.ASC_KEY_ID || "Z5YD293RLM";
 const ISSUER_ID = process.env.ASC_ISSUER_ID || "69a6de84-dcf8-47e3-e053-5b8c7c11a4d1";
 const BUNDLE_ID = "fm.beard.Transcriber";
-const VERSION = "1.3.1";
-const BUILD = "15";
+const VERSION = "1.4";
+const BUILD = "16";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const API = "https://api.appstoreconnect.apple.com/v1";
 

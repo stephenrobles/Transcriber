@@ -19,7 +19,7 @@ Everything entered in App Store Connect for 1.3, kept here as the source of trut
 - **Marketing URL:** https://beardfm.app/transcriber/
 - **App privacy:** Data Not Collected
 
-## Version Information (1.3.1)
+## Version Information (1.4)
 
 **Promotional text (170):**
 Turn any video or audio file into an editable, timestamped transcript on your own device, then export YouTube-ready subtitles or clean text. Nothing is uploaded.
@@ -59,6 +59,9 @@ Transcriber requires macOS 26, iOS 26 or iPadOS 26 and a device that supports Ap
 
 **Keywords (100):**
 transcribe,transcript,subtitles,srt,captions,speech to text,dictation,youtube,vtt,offline,private
+
+**What's New (1.4):**
+Shortcuts actions on Mac, iPhone and iPad: Transcribe Media turns an audio or video file into a transcript, and Export Transcript hands it on as SRT, WebVTT, text or Markdown. Also new on iPhone and iPad: Copy Whole Transcript, one tap in the toolbar.
 
 **What's New (1.3.1):**
 Made for iPhone Duo. Transcriber fills the outer display, puts the video and cue list side by side on the inner display, and keeps everything clear of the hinge when the phone is partly folded.

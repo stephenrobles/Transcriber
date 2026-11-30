@@ -9,6 +9,11 @@ struct EditorView: View {
     let onRelink: () -> Void
     @Environment(\.undoManager) private var undoManager
     @State private var pendingLanguage: String?
+    #if os(iOS)
+    /// Counts copies of the whole transcript; each one shows the "Copied" note for a moment.
+    @State private var copyCount = 0
+    @State private var showCopied = false
+    #endif
 
     private var settings: AppSettings { AppSettings.shared }
 
@@ -19,6 +24,17 @@ struct EditorView: View {
     var body: some View {
         layout
         .platformToolbarStyle()
+        #if DEBUG && os(iOS)
+        // Screenshots and checks: TRANSCRIBER_TAB=text opens the Text view, TRANSCRIBER_COPY presses Copy Whole Transcript.
+        .task {
+            let environment = ProcessInfo.processInfo.environment
+            if environment["TRANSCRIBER_TAB"] == "text" { state.tab = .text }
+            if environment["TRANSCRIBER_COPY"] != nil {
+                try? await Task.sleep(for: .seconds(1))
+                copyWholeTranscript()
+            }
+        }
+        #endif
         .toolbar {
             #if os(macOS)
             ToolbarItem(placement: .principal) {
@@ -26,6 +42,15 @@ struct EditorView: View {
             }
             ToolbarItem(placement: .principal) {
                 tabButton(.text)
+            }
+            #endif
+            #if os(iOS)
+            // First, so it keeps its place in the bar on iPhone, where only a couple of buttons fit.
+            if #available(iOS 27, *) {
+                ToolbarItem { copyButton }
+                    .visibilityPriority(.high)
+            } else {
+                ToolbarItem { copyButton }
             }
             #endif
             ToolbarItemGroup {
@@ -137,7 +162,49 @@ struct EditorView: View {
             Divider()
             statusBar
         }
+        #if os(iOS)
+        // Over the list pane, so on a bent foldable the note never sits across the hinge.
+        .overlay(alignment: .bottom) {
+            if showCopied {
+                Label("Transcript Copied", systemImage: "checkmark.circle.fill")
+                    .font(.callout.weight(.medium))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(.regularMaterial, in: Capsule())
+                    .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+                    .padding(.bottom, 64)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    .accessibilityAddTraits(.isStaticText)
+            }
+        }
+        .sensoryFeedback(.success, trigger: copyCount)
+        .task(id: copyCount) {
+            guard copyCount > 0 else { return }
+            withAnimation(.snappy) { showCopied = true }
+            try? await Task.sleep(for: .seconds(1.6))
+            // A second copy restarts this task; the new run keeps the note up.
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.25)) { showCopied = false }
+        }
+        #endif
     }
+
+    #if os(iOS)
+    /// Copies the whole transcript as paragraphs, whichever view is showing; with timestamps when
+    /// the Text view has them switched on.
+    private var copyButton: some View {
+        Button {
+            copyWholeTranscript()
+        } label: {
+            Label("Copy Whole Transcript", systemImage: "doc.on.doc")
+        }
+    }
+
+    private func copyWholeTranscript() {
+        Pasteboard.copyTranscript(document.cues, timestamps: state.showTimestampsInText)
+        copyCount += 1
+    }
+    #endif
 
     /// The strip over the fold: nothing of the app's content is drawn here.
     private func hingeBand(width: CGFloat? = nil, height: CGFloat? = nil) -> some View {

@@ -25,4 +25,11 @@ enum Pasteboard {
         UIPasteboard.general.string = text
         #endif
     }
+
+    /// Copies the whole transcript as readable paragraphs, each starting with its time when `timestamps` is on.
+    static func copyTranscript(_ cues: [Cue], timestamps: Bool) {
+        let gap = AppSettings.shared.paragraphGap
+        copy(timestamps ? TranscriptExporter.timestampedText(cues, paragraphGap: gap)
+                        : TranscriptExporter.plainText(cues, paragraphGap: gap))
+    }
 }
