@@ -47,7 +47,7 @@ struct FullTextView: View {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
                 } label: {
-                    Label("Copy All", systemImage: "doc.on.doc")
+                    Label("Copy Whole Transcript", systemImage: "doc.on.doc")
                 }
                 .help("Copy the whole transcript")
             }

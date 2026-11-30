@@ -13,7 +13,7 @@ and export subtitles.
 - **Cues** view: click a cue to edit it inline, ⌘↩ splits at the cursor, ⌃⌘M merges with the
   next cue, ⌥⌘N inserts one, ⌫ deletes, the clock button under a timestamp retimes it (with
   "Playhead" buttons). ⌘F opens Find & Replace (match case, whole words, Replace / All, all undoable).
-- **Text** view: the transcript as paragraphs, with optional timestamps and Copy All.
+- **Text** view: the transcript as paragraphs, with optional timestamps and Copy Whole Transcript.
 - Playback: video shows a player with the current cue drawn over it as a caption (three
   styles in Settings › Subtitles, toggle with ⇧⌘C; not burned in), audio a transport bar. Click a cue's timestamp to seek;
   the current cue is highlighted and followed during playback (View › Follow Playback).
@@ -33,6 +33,13 @@ and export subtitles.
   written next to them, with a notification when done. Files already in the folder are left
   alone; a file is picked up once it has stopped changing for a few seconds. "Open at Login"
   (system login item) keeps the app running quietly without a window.
+- **Shortcuts** (`Intents/TranscriberIntents.swift`): *Transcribe Media* takes an audio or video
+  file and an optional language (default: the one in Settings) and returns a Transcript;
+  *Export Transcript* turns a Transcript into an `.srt`, `.vtt`, `.txt` or `.md` file named after
+  the media. A Transcript also has every format as a text property (Text, Text with Timestamps,
+  SRT Subtitles, WebVTT Subtitles, Markdown, plus Name, Language, Duration and Word Count), and
+  handed to an action that wants text it gives the plain text. The actions run without opening a
+  window and use the cue and paragraph settings from Settings. The SOAP note is not offered there.
 - Everything runs locally. The first use of a language downloads Apple's speech model for it.
 
 ## Project notes
@@ -54,6 +61,18 @@ and export subtitles.
 - Engine smoke test without the UI: compile `Transcriber/Model/{Transcript,TimeFormatting,CueBuilder,TranscriptExporter,MediaAudioReader,TranscriptionEngine}.swift`
   with a small `main.swift` that iterates `TranscriptionEngine.transcribe(url:locale:)`
   (`say -o speech.aiff "…"` makes a quick test clip).
+
+## Shortcuts notes
+
+- The intents file is kept identical to the App Store branch (`1.4` and later); the two builds
+  share a bundle identifier, so shortcuts work with either. Its `#if os(iOS)` parts are inert here.
+- The Transcript is a `TransientAppEntity`: it exists only inside the running shortcut and
+  carries the finished text of every format, so Export Transcript never transcribes again.
+- Intent type names, parameter names, `TranscriptFormat` raw values and the language identifiers
+  (engine locale identifiers such as `en_US`) are saved inside people's shortcuts. Add to them;
+  never rename or remove one that has shipped.
+- Check from Terminal: build Debug, then `shortcuts run "<a shortcut using the actions>" -i file.m4a | cat`.
+  Shortcuts launches the app in the background, without a window.
 
 ## Releases and updates
 
